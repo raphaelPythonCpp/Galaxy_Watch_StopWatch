@@ -11,8 +11,8 @@ android {
         applicationId = "com.example.chrono"
         minSdk = 30
         targetSdk = 34
-        versionCode = 15
-        versionName = "15"
+        versionCode = 16
+        versionName = "16"
         resourceConfigurations += listOf("fr", "en", "zh")
     }
 

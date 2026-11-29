@@ -364,6 +364,9 @@ object Settings {
         private set
     var fade by mutableStateOf(false)
         private set
+    /** Centièmes de seconde au lieu des dixièmes (Personnalisation). */
+    var centis by mutableStateOf(false)
+        private set
     var custom by mutableStateOf(false)
         private set
     var light by mutableStateOf(false)
@@ -400,7 +403,7 @@ object Settings {
         private set
     var lang by mutableStateOf(Lang.FR)
         private set
-    var logo by mutableIntStateOf(0)
+    var logo by mutableIntStateOf(9)
         private set
 
     // Colonnes des tours
@@ -433,7 +436,7 @@ object Settings {
     val gapBtnLap = SliderState("gapBtnLap", S.GAP_BTN_LAP, 0.0, 100.0, 3.0)
     val lineGap = SliderState("lineGap", S.GAP_LINES, 0.0, 100.0, 3.0)
     val topPctS = SliderState("topPct", S.TOP_PCT, 0.0, 100.0, 60.0)
-    val lapWidth = SliderState("lapWidth", S.LAP_WIDTH, 40.0, 100.0, 90.0)
+    val lapWidth = SliderState("lapWidth", S.LAP_WIDTH, 40.0, 100.0, 70.0, isInt = true)
     // Durée d'appui long : 100 ms (minimum : 0 impossible) à 24 h
     val hold = SliderState("hold", S.HOLD, 100.0, DAY_MS, 2000.0, SliderType.TIME, oldKey = "hold", oldFactor = 1000.0)
     val vibe = SliderState("vibe", S.VIBE, 0.0, 100.0, 100.0, isInt = true)
@@ -571,6 +574,7 @@ object Settings {
     fun load(c: Context) {
         if (loaded) return
         loaded = true
+        seedDefaults(c)
         val s = p(c)
         ring = s.getBoolean("ring", true)
         aod = s.getBoolean("aod", false)
@@ -581,6 +585,7 @@ object Settings {
         undoBtn = s.getBoolean("undo", false)
         secMode = s.getBoolean("sec", false)
         fade = s.getBoolean("fade", false)
+        centis = s.getBoolean("centis", false)
         custom = s.getBoolean("custom", false)
         light = s.getBoolean("light", false)
         autoScroll = s.getBoolean("autoScroll", true)
@@ -598,7 +603,7 @@ object Settings {
         randShotSel = s.getInt("randShot", 1).coerceIn(1, Sounds.shotCount)
         calibMedian = s.getBoolean("calibMedian", true)
         lang= when (s.getString("lang", "fr")) { "en" -> Lang.EN; "zh" -> Lang.ZH; else -> Lang.FR }
-        logo = s.getInt("logo", 0).coerceIn(0, Logos.count - 1)
+        logo = s.getInt("logo", 9).coerceIn(0, Logos.count - 1)
         colNum = s.getBoolean("col0", true)
         colTotal = s.getBoolean("col1", true)
         colLap = s.getBoolean("col2", true)
@@ -608,6 +613,62 @@ object Settings {
         try { Sounds.maxShotMs(c) } catch (e: Exception) { }     // borne haute des curseurs audio : AVANT leur lecture
         sliders.forEach { it.load(s) }
         if (randMin.value > randMax.value) randMin.value = randMax.value
+    }
+
+    // ---- Réglages par défaut (v16)
+    private const val DEFAULTS_FILE = "default_settings.txt"
+
+    /**
+     * Première utilisation (ou première après réinstallation) : si le fichier assets/default_settings.txt existe, ses valeurs
+     * deviennent les réglages. Format d'une ligne : « type:clé=valeur » (type = b, i, l, f ou s). Fait une seule fois (clé « defaultsSeeded »).
+     */
+    private fun seedDefaults(c: Context) {
+        try {
+            val sp = p(c)
+            if (sp.getBoolean("defaultsSeeded", false)) return
+            val ed = sp.edit()
+            try {
+                c.applicationContext.assets.open(DEFAULTS_FILE).bufferedReader().useLines { lines ->
+                    lines.forEach { raw ->
+                        val line = raw.trim()
+                        if (line.isEmpty() || line.startsWith("#")) return@forEach
+                        val colon = line.indexOf(':'); val eq = line.indexOf('=')
+                        if (colon < 1 || eq < colon + 2) return@forEach
+                        val t = line.substring(0, colon); val k = line.substring(colon + 1, eq); val v = line.substring(eq + 1)
+                        try {
+                            when (t) {
+                                "b" -> ed.putBoolean(k, v.toBoolean())
+                                "i" -> ed.putInt(k, v.toInt())
+                                "l" -> ed.putLong(k, v.toLong())
+                                "f" -> ed.putFloat(k, v.toFloat())
+                                "s" -> ed.putString(k, v)
+                            }
+                        } catch (e: Exception) { }
+                    }
+                }
+            } catch (e: java.io.FileNotFoundException) { }
+            ed.putBoolean("defaultsSeeded", true).commit()
+        } catch (e: Exception) { }
+    }
+
+    /**
+     * Écrit tous les réglages actuels dans <fichiers externes de l'appli>/default_settings.txt (récupérable par adb pull) et dans le journal.
+     * Renvoie le chemin du fichier, ou null en cas d'échec.
+     */
+    fun exportDefaults(c: Context): String? {
+        return try {
+            val out = StringBuilder("# Réglages exportés par Super StopWatch. À placer dans app/src/main/assets/default_settings.txt\n")
+            p(c).all.toSortedMap().forEach { (k, v) ->
+                if (k == "defaultsSeeded") return@forEach
+                val t = when (v) { is Boolean -> "b"; is Int -> "i"; is Long -> "l"; is Float -> "f"; is String -> "s"; else -> null }
+                if (t != null) out.append(t).append(':').append(k).append('=').append(v.toString().replace('\n', ' ')).append('\n')
+            }
+            val dir = c.applicationContext.getExternalFilesDir(null) ?: c.applicationContext.filesDir
+            val f = java.io.File(dir, DEFAULTS_FILE)
+            f.writeText(out.toString())
+            android.util.Log.i("ChronoDefaults", out.toString())
+            f.absolutePath
+        } catch (e: Exception) { null }
     }
 
     fun setRing(c: Context, v: Boolean) { ring = v; p(c).edit().putBoolean("ring", v).apply() }
@@ -622,6 +683,7 @@ object Settings {
     fun setLefty(c: Context, v: Boolean) { lefty = v; p(c).edit().putBoolean("lefty", v).apply() }
     fun setUndoBtn(c: Context, v: Boolean) { undoBtn = v; p(c).edit().putBoolean("undo", v).apply() }
     fun setSecMode(c: Context, v: Boolean) { secMode = v; p(c).edit().putBoolean("sec", v).apply() }
+    fun setCentis(c: Context, v: Boolean) { centis = v; p(c).edit().putBoolean("centis", v).apply() }
     fun setFade(c: Context, v: Boolean) { fade = v; p(c).edit().putBoolean("fade", v).apply() }
     fun setCustom(c: Context, v: Boolean) { custom = v; p(c).edit().putBoolean("custom", v).apply() }
     fun setLight(c: Context, v: Boolean) { light = v; p(c).edit().putBoolean("light", v).apply() }

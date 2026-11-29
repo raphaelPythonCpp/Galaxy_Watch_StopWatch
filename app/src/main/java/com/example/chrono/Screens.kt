@@ -181,6 +181,7 @@ fun SettingsScreen() {
             item { ToggleRow(S.LEFTY.t(), Settings.lefty, true, accent, "lefty") { Settings.setLefty(ctx, it) } }
             item { ToggleRow(S.UNDO_BTN.t(), Settings.undoBtn, true, accent, "undo") { Settings.setUndoBtn(ctx, it) } }
             item { ToggleRow(S.SECONDS.t(), Settings.secMode, true, accent, "sec") { Settings.setSecMode(ctx, it) } }
+            item { ToggleRow(S.CENTIS.t(), Settings.centis, true, accent, "centis") { Settings.setCentis(ctx, it) } }
             item { ToggleRow(S.FADE.t(), Settings.fade, true, accent, "fade") { Settings.setFade(ctx, it) } }
             item { ToggleRow(S.MARKERS.t(), Settings.showMarkers, true, accent, "markers") { Settings.setShowMarkers(ctx, it) } }
 
@@ -259,12 +260,32 @@ fun SettingsScreen() {
                 )
             }
             item { SliderRow(Settings.autoStop, accent) }
+
+            // Export des réglages actuels (pour en faire les réglages par défaut)
+            item {
+                var exported by remember { mutableStateOf<String?>(null) }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(
+                        Modifier.fillMaxWidth(0.92f).height(40.dp)
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(SurfaceBtn)
+                            .tapOrHold(
+                                onTap = { exported = Settings.exportDefaults(ctx) ?: "Échec" },
+                                onHold = { Ui.openInfo("exportDefaults") }
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) { Text(S.EXPORT_DEFAULTS.t(), fontSize = 10.sp, color = Fg) }
+                    exported?.let {
+                        Text(it, fontSize = 8.sp, color = Dim, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(0.9f))
+                    }
+                }
+            }
         }
 
         // ---------------- À propos
         item {
             Column(Modifier.padding(top = 10.dp, bottom = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Super StopWatch  v15", fontSize = 11.sp, color = Dim, textAlign = TextAlign.Center)
+                Text("Super StopWatch  v16", fontSize = 11.sp, color = Dim, textAlign = TextAlign.Center)
                 Text(S.ABOUT_BY.t(), fontSize = 9.sp, color = Dim, textAlign = TextAlign.Center)
             }
         }

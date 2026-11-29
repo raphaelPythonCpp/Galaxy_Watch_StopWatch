@@ -28,6 +28,8 @@ enum class S(val fr: String, val en: String, val zh: String) {
     LEFTY("Mode gaucher", "Left-handed", "左手模式"),
     UNDO_BTN("Bouton annuler / suppr.", "Undo / delete button", "撤销 / 删除按钮"),
     SECONDS("Temps en secondes", "Time in seconds", "以秒显示"),
+    CENTIS("Afficher les centièmes", "Show hundredths", "显示百分之一秒"),
+    EXPORT_DEFAULTS("Exporter mes réglages", "Export my settings", "导出我的设置"),
     FADE("Fondu des tours", "List fade", "列表渐隐"),
     COLS("Colonnes des tours", "Lap columns", "圈次列"),
     COL_NUM("N°", "No.", "序号"),

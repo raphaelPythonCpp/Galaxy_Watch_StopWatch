@@ -1,3 +1,10 @@
+MODIFICATIONS DE LA v16
+- Départ random : plus aucune vibration au coup de feu (ni pour le tour automatique de départ).
+- Réglages > Personnalisation : « Afficher les centièmes » (dixièmes -> centièmes partout).
+- Réglages > Personnalisation (tout en bas) : « Exporter mes réglages » écrit default_settings.txt ;
+  adb pull /sdcard/Android/data/com.example.chrono/files/default_settings.txt ; le placer dans app/src/main/assets/ :
+  il est lu au 1er lancement après installation et devient les réglages par défaut.
+
 MODIFICATIONS DE LA v15 — Super StopWatch
 ========================================================
 

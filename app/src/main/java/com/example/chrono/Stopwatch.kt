@@ -540,15 +540,12 @@ object Stopwatch {
             // tour automatique et interaction à l'instant où le coup de feu est entendu
             shotHandler.postDelayed({ if (running) shotBookkeeping(appCtx, t, false) }, wait)
         }
-        if (wait <= 0L) {
-            buzz(appCtx, true, alarm = !Segments.uiVisible)
-        } else {
-            // vibration de départ : en même temps que le son entendu et le début du chrono (annulée si le chrono est arrêté entre-temps)
-            shotHandler.postDelayed({ if (running) buzz(appCtx, true, alarm = !Segments.uiVisible) }, wait)
-        }
+        // v16 : plus aucune vibration au coup de feu (ni pour le tour automatique de départ)
         return t
     }
 
+    private var buzzFreeAt = 0L
+    private val buzzHandler = android.os.Handler(android.os.Looper.getMainLooper())
     private val shotHandler = android.os.Handler(android.os.Looper.getMainLooper())
 
     /** Tour automatique du tir (sauf à 0:00), interaction pour l'arrêt auto, sauvegarde, pastille, alarme d'arrêt auto. */
@@ -624,25 +621,31 @@ object Stopwatch {
         if (pct <= 0.05f) return "off"
         val v = vibrator(c) ?: return "novib"
         fun amp(base: Int) = (base * pct / 100f).roundToInt().coerceIn(1, 255)
+        // v16 : vibrations plus fortes et plus longues. Tour : 1 impulsion 200 ms pleine puissance ; start / stop / reset : 3 impulsions.
+        val durMs: Long = if (Settings.eco) (if (strong) 80L else 40L) else if (strong) 250L * 3 + 90L * 2 else 200L
         val effect: VibrationEffect? = try {
             if (Settings.eco) {
                 VibrationEffect.createOneShot(if (strong) 80L else 40L, amp(200))
             } else if (strong) {
-                VibrationEffect.createWaveform(longArrayOf(0, 140, 70, 140), intArrayOf(0, amp(255), 0, amp(255)), -1)
+                VibrationEffect.createWaveform(longArrayOf(0, 250, 90, 250, 90, 250), intArrayOf(0, amp(255), 0, amp(255), 0, amp(255)), -1)
             } else {
-                VibrationEffect.createOneShot(55L, amp(190))
+                VibrationEffect.createOneShot(200L, amp(255))
             }
         } catch (e: Exception) { null }
         if (effect != null) {
-            var alarmOk = false
-            if (alarm) {
-                try { v.vibrate(effect, alarmAttrs); alarmOk = true } catch (e: Exception) { }
+            // File d'attente : une vibration qui arrive pendant la précédente (objectif + tour, etc.) ne la coupe plus, elle la suit.
+            val nowEl = SystemClock.elapsedRealtime()
+            val wait = buzzFreeAt - nowEl
+            buzzFreeAt = maxOf(nowEl, buzzFreeAt) + durMs + 60L
+            val play = Runnable {
+                var alarmOk = false
+                if (alarm) { try { v.vibrate(effect, alarmAttrs); alarmOk = true } catch (e: Exception) { } }
+                // La vibration simple ne sert que de repli si l'usage alarme est refusé (sinon elle pouvait couper la première)
+                if (!alarmOk) { try { v.vibrate(effect) } catch (e: Exception) { try { v.vibrate(durMs) } catch (e2: Exception) { } } }
             }
-            try {
-                v.vibrate(effect)
-                return if (alarm) (if (alarmOk) "alarm+plain" else "plain(repli)") else "plain"
-            } catch (e: Exception) { }
-            if (alarmOk) return "alarm"
+            if (wait > 30L) { buzzHandler.postDelayed(play, wait); return "queued" }
+            play.run()
+            return if (alarm) "alarm" else "plain"
         }
         try { v.vibrate(if (strong) 200L else 60L); return "legacy" } catch (e: Exception) { }
         return "fail"
@@ -660,5 +663,6 @@ fun fmtMain(ms: Long): String {
 }
 
 /** Jamais plus que les dixièmes. */
-fun fmtTenth(ms: Long): String = ".${(ms / 100) % 10}"
+fun fmtTenth(ms: Long): String =
+    if (Settings.centis) String.format(Locale.ROOT, ".%02d", (ms / 10) % 100) else ".${(ms / 100) % 10}"
 fun fmtFull(ms: Long): String = fmtMain(ms) + fmtTenth(ms)
