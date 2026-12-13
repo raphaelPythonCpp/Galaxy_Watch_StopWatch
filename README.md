@@ -218,3 +218,7 @@ PROJET_POUR_IA.txt                      description complète pour reprendre le 
 
 Idée, cahier des charges et tests : **Raphaël GARIVIER**. Génération du code et de la documentation : **Claude (Anthropic)**, octobre 2026.
 Bibliothèques : AndroidX / Jetpack Compose, Wear Compose, ZXing (Apache 2.0).
+
+---
+
+<sub>Ce README a été généré avec l'aide de Claude Sonnet 5.5.</sub>
