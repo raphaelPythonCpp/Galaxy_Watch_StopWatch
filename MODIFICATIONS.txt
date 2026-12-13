@@ -1,3 +1,17 @@
+MODIFICATIONS DE LA v17
+- Vibrations : une seule vibration pour tout (start / stop / reset / tour / objectifs / arrêt auto) : 1 impulsion de 200 ms à l'intensité maximale
+  (réglée par le curseur Vibrations). Fini les 3 impulsions de start / stop / reset.
+- Calibrage audio : chaque test attend un délai réglable (curseur « Délai du calibrage », 0 à 1 min, 1 s par défaut, plage min / max réglable) + random(min, max) ; le départ random normal ne change pas.
+- Suivi avancé : nombre de répétitions jusqu'à 1000.
+- Mode chinois, écrans d'explication (appui long sur un réglage) et de plage min / max : pinyin avec tons sous chaque caractère, puis un paragraphe
+  de traduction séparé sous tout le chinois. Sous « Langue » (visible en mode chinois) : « 翻译语言 » (中文 = aucune traduction / Français / English,
+  défaut Français) et « 拼音 » (pinyin, défaut activé).
+  Le pinyin vient de assets/pinyin_chars.txt (lecture par défaut) et assets/pinyin_words.txt (mots à lecture contextuelle : 长, 行, 重…), générés par
+  tools/gen_pinyin.py (pip install pypinyin) : à relancer après avoir ajouté des textes chinois.
+- Lecture à voix haute du chinois (synthèse vocale du système, mandarin) sur les écrans d'explication et min / max : bouton « ▶ 朗读 » (tout lire),
+  appui sur une ligne ou le titre (lire seulement celle-ci). Voix chinoise absente : message au lieu d'une lecture. Quitter l'écran coupe la voix.
+- versionCode 17 / versionName "17".
+
 MODIFICATIONS DE LA v16
 - Départ random : plus aucune vibration au coup de feu (ni pour le tour automatique de départ).
 - Réglages > Personnalisation : « Afficher les centièmes » (dixièmes -> centièmes partout).

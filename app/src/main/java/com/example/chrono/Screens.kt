@@ -156,6 +156,19 @@ fun SettingsScreen() {
                 }
             }
 
+            // Mode chinois : langue de la traduction (中文 = aucune) et pinyin, juste sous le choix de langue
+            if (Settings.lang == Lang.ZH) {
+                item { Text(S.ZH_TRANS.t(), fontSize = 13.sp, color = Dim) }
+                item {
+                    Row(Modifier.fillMaxWidth(0.92f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        HalfToggle("中文", Settings.zhTrans == 0, accent, onAcc, Modifier.weight(1f), 11f, "zhTrans") { Settings.setZhTrans(ctx, 0) }
+                        HalfToggle("Français", Settings.zhTrans == 1, accent, onAcc, Modifier.weight(1f), 11f, "zhTrans") { Settings.setZhTrans(ctx, 1) }
+                        HalfToggle("English", Settings.zhTrans == 2, accent, onAcc, Modifier.weight(1f), 11f, "zhTrans") { Settings.setZhTrans(ctx, 2) }
+                    }
+                }
+                item { ToggleRow(S.PINYIN.t(), Settings.pinyinOn, true, accent, "pinyin") { Settings.setPinyin(ctx, it) } }
+            }
+
             item { Text(S.LOGO.t(), fontSize = 13.sp, color = Dim) }
             for (row in 0 until 2) {
                 item {
@@ -285,7 +298,7 @@ fun SettingsScreen() {
         // ---------------- À propos
         item {
             Column(Modifier.padding(top = 10.dp, bottom = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Super StopWatch  v16", fontSize = 11.sp, color = Dim, textAlign = TextAlign.Center)
+                Text("Super StopWatch  v17", fontSize = 11.sp, color = Dim, textAlign = TextAlign.Center)
                 Text(S.ABOUT_BY.t(), fontSize = 9.sp, color = Dim, textAlign = TextAlign.Center)
             }
         }
@@ -308,12 +321,14 @@ fun RangeScreen() {
         } else {
             val step0 = spec.gap0
             item {
-                Text(spec.label.t(), fontSize = 14.sp, color = accent, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                ZhText(spec.label.t(), 14f, accent, Modifier.fillMaxWidth(0.88f), bold = true, center = true, pyColor = accent, speak = true)
             }
             if (info != null) {
+                item { ZhSpeakButton(listOf(spec.label.t()) + info.body().split("\n"), accent) }
                 info.body().split("\n").filter { it.isNotBlank() }.forEach { line ->
-                    item { Text(line, fontSize = 11.sp, color = Fg, modifier = Modifier.fillMaxWidth(0.88f)) }
+                    item { ZhText(line, 11f, Fg, Modifier.fillMaxWidth(0.88f), speak = true) }
                 }
+                item { ZhTranslation(spec.label, info.text, accent, Modifier.fillMaxWidth(0.88f)) }
             }
             if (spec.type == SliderType.TIME) {
                 item {
@@ -324,10 +339,9 @@ fun RangeScreen() {
                 }
             }
             item {
-                Text(
+                ZhText(
                     S.RANGE.t() + " : " + spec.display(spec.lo, step0) + " – " + spec.display(spec.hi, step0),
-                    fontSize = 11.sp, color = Dim, textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(top = 6.dp)
+                    11f, Dim, Modifier.fillMaxWidth(0.88f).padding(top = 6.dp), center = true
                 )
             }
             item { BoundBar(spec, true, accent) }
@@ -382,11 +396,13 @@ fun InfoScreen() {
             item { Text(S.NOT_FOUND.t(), fontSize = 12.sp, color = Dim) }
         } else {
             item {
-                Text(info.title.t(), fontSize = 14.sp, color = accent, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                ZhText(info.title.t(), 14f, accent, Modifier.fillMaxWidth(0.88f), bold = true, center = true, pyColor = accent, speak = true)
             }
+            item { ZhSpeakButton(listOf(info.title.t()) + info.body().split("\n"), accent) }
             info.body().split("\n").filter { it.isNotBlank() }.forEach { line ->
-                item { Text(line, fontSize = 11.sp, color = Fg, modifier = Modifier.fillMaxWidth(0.88f)) }
+                item { ZhText(line, 11f, Fg, Modifier.fillMaxWidth(0.88f), speak = true) }
             }
+            item { ZhTranslation(info.title, info.text, accent, Modifier.fillMaxWidth(0.88f)) }
         }
     }
 }
@@ -446,6 +462,7 @@ fun TrackScreen() {
         // ---------------- Calibrage de la compensation audio (tout en bas, seulement avec le départ random)
         item { Text(S.CALIB_SECTION.t(), fontSize = 13.sp, color = Dim) }
         item { SliderRow(Settings.calibN, accent, quiet = true) }
+        item { SliderRow(Settings.calibDelay, accent, quiet = true) }
         item {
             Row(Modifier.fillMaxWidth(0.92f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 HalfToggle(S.MEDIAN.t(), Settings.calibMedian, accent, onAcc, Modifier.weight(1f), 11f, "calibStat") {

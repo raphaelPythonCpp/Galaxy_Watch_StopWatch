@@ -2,7 +2,8 @@ package com.example.chrono
 
 /** Un texte en trois langues. */
 class T3(private val fr: String, private val en: String, private val zh: String) {
-    fun t(): String = when (Settings.lang) {
+    fun t(): String = get(Settings.lang)
+    fun get(l: Lang): String = when (l) {
         Lang.FR -> fr
         Lang.EN -> en
         Lang.ZH -> zh
@@ -14,8 +15,9 @@ class T3(private val fr: String, private val en: String, private val zh: String)
  * ou au-dessus des curseurs min / max pour les curseurs). Les lignes sont séparées par « \n ».
  */
 class Info(val key: String, val title: S, fr: String, en: String, zh: String) {
-    private val text = T3(fr, en, zh)
+    val text = T3(fr, en, zh)
     fun body(): String = text.t()
+    fun body(l: Lang): String = text.get(l)
 
     companion object {
         val all: List<Info> = listOf(
@@ -122,6 +124,14 @@ class Info(val key: String, val title: S, fr: String, en: String, zh: String) {
                 "Affiche le temps en secondes seulement (par exemple 125 au lieu de 02:05), plus gros et plus lisible.\nLes dixièmes restent affichés hors mode éco.",
                 "Shows time in seconds only (for example 125 instead of 02:05), larger and easier to read.\nTenths are still shown outside eco mode.",
                 "只以秒显示时间（例如 125，而不是 02:05），字体更大更易读。\n非省电模式下仍显示十分之一秒。"),
+            Info("zhTrans", S.ZH_TRANS,
+                "Mode chinois : langue de la traduction affichée sous le texte chinois des écrans d'explication et de plage min / max.\n中文 : aucune traduction. Français ou English : un paragraphe traduit sous tout le chinois.",
+                "Chinese mode: language of the translation shown under the Chinese text of the explanation and min / max range screens.\n中文: no translation. Français or English: a translated paragraph under all the Chinese.",
+                "中文模式：说明页和最小 / 最大范围页中，中文下方显示的翻译语言。\n中文：不显示翻译。Français 或 English：在全部中文下方显示一段译文。"),
+            Info("pinyin", S.PINYIN,
+                "Mode chinois : affiche le pinyin avec les tons sous chaque caractère chinois des écrans d'explication et de plage min / max.",
+                "Chinese mode: shows the pinyin with tone marks under every Chinese character of the explanation and min / max range screens.",
+                "中文模式：在说明页和最小 / 最大范围页的每个汉字下方显示带声调的拼音。"),
             Info("centis", S.CENTIS,
                 "Affiche les centièmes de seconde (.57) au lieu des dixièmes (.5) partout : chrono, tours, historique.\nHors mode éco pour le chrono principal.",
                 "Shows hundredths of a second (.57) instead of tenths (.5) everywhere: timer, laps, history.\nMain timer: not in eco mode.",
@@ -292,6 +302,10 @@ class Info(val key: String, val title: S, fr: String, en: String, zh: String) {
                 "Mesure le retard du haut-parleur et règle la « Compensation audio ». À chaque test : « Prêt… », une attente aléatoire (attente min à max du départ random), puis le coup de feu choisi, au volume du départ. Appuie sur le bouton du bas ou touche l'écran dès que tu l'entends. Aucune vibration.\nCompensation = (médiane ou moyenne de tes réactions) − réaction de référence, entre 0 et la durée de la plus longue piste de coup de feu. Elle est appliquée automatiquement après le dernier test.\nAppuyer avant le tir recommence le test. « Quitter » ou éteindre l'écran annule sans rien modifier.\nImpossible si le chrono tourne, si un départ random est en cours ou si le volume est à 0.\nSon, volume et attente se règlent dans Départ random (active-le pour les voir).",
                 "Measures the speaker's delay and sets the « Audio offset ». Each test: « Ready… », a random wait (random start min to max wait), then the chosen gun shot at the start volume. Press the bottom button or touch the screen as soon as you hear it. No vibration.\nOffset = (median or mean of your reactions) − reference reaction, between 0 and the length of the longest gun shot track. It is applied automatically after the last test.\nPressing before the shot restarts the test. « Quit » or turning the screen off cancels without changing anything.\nNot available while the timer runs, during a random start or with the volume at 0.\nSound, volume and wait are set in Random start (turn it on to see them).",
                 "测量扬声器的延迟并设置“音频补偿”。每次测试：显示“准备…”，随机等待（随机起跑的最短至最长等待），然后以起跑音量播放所选枪声。一听到就按底部按键或触摸屏幕。不振动。\n补偿值 =（反应时间的中位数或平均值）− 参考反应时间，范围从 0 到最长枪声音频时长。最后一次测试后自动应用。\n枪响前按下则本次测试重来。点“退出”或熄屏会取消，且不做任何更改。\n秒表运行中、随机起跑进行中或音量为 0 时无法进行。\n声音、音量和等待时间在“随机起跑”中设置（开启后可见）。"),
+            Info("calibDelay", S.CALIB_DELAY,
+                "Délai fixe avant l'attente aléatoire de chaque test du calibrage : attente = ce délai + random(attente min, attente max du départ random). 1 s par défaut.\nÉvite que les tests s'enchaînent trop vite. De 0 à 1 min.\nUn appui long ouvre la plage min / max et l'échelle log.",
+                "Fixed delay before the random wait of each calibration test: wait = this delay + random(min wait, max wait of the random start). 1 s by default.\nPrevents the tests from following each other too fast. From 0 to 1 min.\nA long press opens the min / max range and the log scale.",
+                "每次校准测试在随机等待之前的固定延迟：等待时间 = 此延迟 + 随机（随机起跑的最短等待至最长等待）。默认 1 秒。\n避免测试连续过快。范围 0 至 1 分钟。\n长按可打开最小 / 最大范围和对数刻度。"),
             Info("calibN", S.CALIB_N,
                 "Nombre de coups de feu du calibrage de la compensation audio, de 1 à 20 (5 par défaut).\nPlus il y a de tests, plus le résultat est fiable.",
                 "Number of gun shots of the audio offset calibration, from 1 to 20 (5 by default).\nThe more tests, the more reliable the result.",

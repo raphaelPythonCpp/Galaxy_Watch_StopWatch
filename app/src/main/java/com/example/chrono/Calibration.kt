@@ -128,7 +128,8 @@ object Calibration {
         if (!ready) { fail(S.CALIB_SOUND_ERR); return }
         val mn = Settings.randMinMs
         val mx = Settings.randMaxMs
-        val delay = if (mx > mn) mn + kotlin.random.Random.nextLong(mx - mn + 1L) else mn
+        // v17 : délai fixe réglable (calibDelay, 1 s par défaut) + attente aléatoire (min à max), pour que les tests ne s'enchaînent pas trop vite
+        val delay = Settings.calibDelayMs + (if (mx > mn) mn + kotlin.random.Random.nextLong(mx - mn + 1L) else mn)
         handler.postDelayed(fireR, delay)
     }
 

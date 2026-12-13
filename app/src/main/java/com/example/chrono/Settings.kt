@@ -366,6 +366,9 @@ object Settings {
         private set
     /** Centièmes de seconde au lieu des dixièmes (Personnalisation). */
     var centis by mutableStateOf(false)
+    /** Mode chinois : langue de la traduction sous le texte des écrans d'explication (0 = aucune / chinois, 1 = français, 2 = anglais), et pinyin sous chaque caractère. */
+    var zhTrans by mutableIntStateOf(1)
+    var pinyinOn by mutableStateOf(true)
         private set
     var custom by mutableStateOf(false)
         private set
@@ -472,7 +475,7 @@ object Settings {
         "exTime", S.EX_TIME, 0.0, DAY_MS, 0.0, SliderType.TIME_LIST, stepProvider = { precisionTime.value }, offZero = true,
         oldKey = "exTime", oldFactor = 1000.0
     )
-    val nbRep = SliderState("nbRep", S.EX_REPS, 1.0, 100.0, 1.0, stepProvider = { 1.0 }, isInt = true)
+    val nbRep = SliderState("nbRep", S.EX_REPS, 1.0, 1000.0, 1.0, stepProvider = { 1.0 }, isInt = true)
     val restTime: SliderState = SliderState(
         "restTime", S.REST_TIME, 0.0, DAY_MS, 0.0, SliderType.TIME_LIST, stepProvider = { precisionTime.value }, offZero = true,
         oldKey = "restTime", oldFactor = 1000.0
@@ -506,6 +509,9 @@ object Settings {
         "calibRef", S.CALIB_REF, 0.0, Sounds.FALLBACK_SHOT_MS.toDouble(), 200.0, SliderType.TIME,
         maxProvider = { Sounds.shotMaxMs.toDouble() }
     )
+    /** Calibrage : délai fixe avant l'attente aléatoire de chaque test (0 à 1 min, plage min / max réglable). */
+    val calibDelay = SliderState("calibDelay", S.CALIB_DELAY, 0.0, 60_000.0, 1000.0, SliderType.TIME)
+    val calibDelayMs: Long get() = calibDelay.value.roundToLong().coerceIn(0L, 24L * 3600_000L)
     /** Nombre de coups de feu d'un calibrage (1 à 20). */
     val calibN = SliderState("calibN", S.CALIB_N, 1.0, 20.0, 5.0, stepProvider = { 1.0 }, isInt = true, noRange = true)
     /** Calibrage : true = médiane des réactions (défaut), false = moyenne. Clé « calibMedian ». */
@@ -516,7 +522,7 @@ object Settings {
         ecoBright, autoUnlock, chrono, btn, lap, gapTimeBtn, btnGap, gapBtnLap, lineGap,
         topPctS, lapWidth, hold, vibe, autoStop, snake, aodDelay, colR, colG, colB,
         qrVer, qrEc, precisionDist, precisionTime, distance, exTime, nbRep, restTime,
-        randMin, randMax, randVol, randLat, calibRef, calibN
+        randMin, randMax, randVol, randLat, calibRef, calibN, calibDelay
     )
     val byKey: Map<String, SliderState> = sliders.associateBy { it.key }
 
@@ -586,6 +592,8 @@ object Settings {
         secMode = s.getBoolean("sec", false)
         fade = s.getBoolean("fade", false)
         centis = s.getBoolean("centis", false)
+        zhTrans = s.getInt("zhTrans", 1).coerceIn(0, 2)
+        pinyinOn = s.getBoolean("pinyinOn", true)
         custom = s.getBoolean("custom", false)
         light = s.getBoolean("light", false)
         autoScroll = s.getBoolean("autoScroll", true)
@@ -683,6 +691,8 @@ object Settings {
     fun setLefty(c: Context, v: Boolean) { lefty = v; p(c).edit().putBoolean("lefty", v).apply() }
     fun setUndoBtn(c: Context, v: Boolean) { undoBtn = v; p(c).edit().putBoolean("undo", v).apply() }
     fun setSecMode(c: Context, v: Boolean) { secMode = v; p(c).edit().putBoolean("sec", v).apply() }
+    fun setZhTrans(c: Context, v: Int) { zhTrans = v.coerceIn(0, 2); p(c).edit().putInt("zhTrans", zhTrans).apply() }
+    fun setPinyin(c: Context, v: Boolean) { pinyinOn = v; p(c).edit().putBoolean("pinyinOn", v).apply() }
     fun setCentis(c: Context, v: Boolean) { centis = v; p(c).edit().putBoolean("centis", v).apply() }
     fun setFade(c: Context, v: Boolean) { fade = v; p(c).edit().putBoolean("fade", v).apply() }
     fun setCustom(c: Context, v: Boolean) { custom = v; p(c).edit().putBoolean("custom", v).apply() }

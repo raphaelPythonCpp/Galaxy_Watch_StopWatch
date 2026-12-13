@@ -621,16 +621,11 @@ object Stopwatch {
         if (pct <= 0.05f) return "off"
         val v = vibrator(c) ?: return "novib"
         fun amp(base: Int) = (base * pct / 100f).roundToInt().coerceIn(1, 255)
-        // v16 : vibrations plus fortes et plus longues. Tour : 1 impulsion 200 ms pleine puissance ; start / stop / reset : 3 impulsions.
-        val durMs: Long = if (Settings.eco) (if (strong) 80L else 40L) else if (strong) 250L * 3 + 90L * 2 else 200L
+        // v17 : une seule vibration pour tout (start / stop / reset / tour / objectifs) : 1 impulsion, intensité maximale.
+        val durMs: Long = if (Settings.eco) 40L else 200L
         val effect: VibrationEffect? = try {
-            if (Settings.eco) {
-                VibrationEffect.createOneShot(if (strong) 80L else 40L, amp(200))
-            } else if (strong) {
-                VibrationEffect.createWaveform(longArrayOf(0, 250, 90, 250, 90, 250), intArrayOf(0, amp(255), 0, amp(255), 0, amp(255)), -1)
-            } else {
-                VibrationEffect.createOneShot(200L, amp(255))
-            }
+            if (Settings.eco) VibrationEffect.createOneShot(40L, amp(200))
+            else VibrationEffect.createOneShot(200L, amp(255))
         } catch (e: Exception) { null }
         if (effect != null) {
             // File d'attente : une vibration qui arrive pendant la précédente (objectif + tour, etc.) ne la coupe plus, elle la suit.
@@ -647,7 +642,7 @@ object Stopwatch {
             play.run()
             return if (alarm) "alarm" else "plain"
         }
-        try { v.vibrate(if (strong) 200L else 60L); return "legacy" } catch (e: Exception) { }
+        try { v.vibrate(200L); return "legacy" } catch (e: Exception) { }
         return "fail"
     }
 }
