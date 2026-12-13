@@ -1,3 +1,12 @@
+=== v17 (résumé ; détail dans MODIFICATIONS.txt) ===
+- Stopwatch.buzzLogged : une seule vibration (OneShot 200 ms, amplitude max ; éco 40 ms) pour tous les événements ; le paramètre « strong » est ignoré.
+- Calibration.kt : délai = Settings.calibDelayMs (curseur calibDelay, 0..60 s, 1 s) + random(randMin, randMax).
+- Settings.nbRep : 1..1000.
+- ZhText.kt : Pinyin (assets pinyin_chars.txt + pinyin_words.txt, mots les plus longs d'abord), ZhText (pinyin sous chaque caractère, FlowRow),
+  ZhTranslation (paragraphe FR/EN selon Settings.zhTrans), ZhSpeakButton. ZhSpeech.kt : lecture TextToSpeech (Locale.CHINA).
+  Réglages zhTrans (0 aucune / 1 FR / 2 EN) et pinyinOn, visibles sous « Langue » en mode chinois. tools/gen_pinyin.py régénère les assets (pypinyin).
+- Écrans concernés : InfoScreen et RangeScreen (Screens.kt) uniquement.
+
 ================================================================================
  SUPER STOPWATCH (v15) — DOCUMENT DE REPRISE POUR UNE IA
  Projet : chronomètre Wear OS (Galaxy Watch 7) — Kotlin / Jetpack Compose for Wear OS

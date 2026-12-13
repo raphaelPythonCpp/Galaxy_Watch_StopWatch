@@ -1,17 +1,34 @@
 # Super StopWatch
 
-**Chronomètre Wear OS (Galaxy Watch 7 et autres montres Wear OS 3+)** — version **v15**.
-Conçu par **Raphaël GARIVIER avec Claude (Anthropic), octobre-novembre 2026**.
+**Chronomètre Wear OS (Galaxy Watch 7 et autres montres Wear OS 3+)** — version **v17**.
+Conçu par **Raphaël GARIVIER avec Claude (Anthropic), octobre-décembre 2026**.
 
 > *English summary:* Super StopWatch is an open-source stopwatch app for Wear OS 3+ watches (built and tested for the Samsung Galaxy Watch 7).
 > It adds laps on the physical bottom button, a tile, a complication, history with QR-code export, an exercise/rest cycle,
-> a touch lock, 3 languages (FR/EN/ZH), 10 logos and a very customizable layout. Install it with `adb` (see below).
+> a touch lock, 3 languages (FR/EN/ZH, with pinyin, translation and read-aloud in Chinese mode), 10 logos and a very customizable layout. Install it with `adb` (see below).
 > The code was generated step by step with Claude and compiled by GitHub Actions; it has **not** been tested on every watch.
 
 Cette application n'est **pas** affiliée à Samsung. Le code a été écrit avec Claude à partir d'une conversation, puis compilé par GitHub Actions ;
 il n'a pas pu être testé sur toutes les montres (voir « Limites »).
 
 ---
+
+## Nouveautés de la v17
+
+- **Une seule vibration pour tout** : start, stop, reset, tour, objectifs et arrêt auto vibrent pareil (1 impulsion de 200 ms, intensité maximale réglée par le curseur « Vibrations »).
+- **Calibrage audio** : nouveau curseur « Délai du calibrage » (0 à 1 min, 1 s par défaut) : chaque test attend ce délai **+** l'attente aléatoire (min à max). Le départ random normal n'est pas modifié.
+- **Répétitions** du Suivi avancé : jusqu'à **1000**.
+- **Mode chinois**, sur les écrans d'explication (appui long sur un réglage) et de plage min / max :
+  - **pinyin avec tons** sous chaque caractère (interrupteur « 拼音 ») ;
+  - **traduction** en paragraphe séparé sous tout le chinois, en français ou en anglais (« 翻译语言 » : 中文 = aucune) ;
+  - **lecture à voix haute** en mandarin (bouton « ▶ 朗读 » ; un appui sur une ligne ne lit que celle-ci), par la synthèse vocale du système : il faut une voix chinoise installée sur la montre (sinon un message s'affiche).
+  - Le pinyin vient de `app/src/main/assets/pinyin_*.txt`, générés par `tools/gen_pinyin.py` (`pip install pypinyin`) ; à relancer après avoir ajouté des textes chinois.
+
+## Nouveautés de la v16
+
+- Départ random : plus aucune vibration au coup de feu.
+- Option « Afficher les centièmes » (Personnalisation).
+- « Exporter mes réglages » (tout en bas de Personnalisation) : écrit `default_settings.txt` ; récupéré par `adb pull /sdcard/Android/data/com.example.chrono/files/default_settings.txt` puis placé dans `app/src/main/assets/`, il devient les réglages par défaut au premier lancement.
 
 ## Nouveautés de la v15
 
@@ -39,7 +56,7 @@ il n'a pas pu être testé sur toutes les montres (voir « Limites »).
 - Liste des tours : n°, temps total, durée du tour, allure (option), écart avec le tour précédent ; triangles ▲ / ▼ **optionnels** (plus rapide / plus lent que le tour précédent, ou que le tour de même rang de la série précédente en suivi avancé) ; couleurs en dégradé (couleur de référence → teinte intermédiaire → teinte opposée) ; moyenne en option.
 - Défilement de la liste avec la **bague rotative / tactile Samsung** (native, 1 ligne par cran).
 - Écart chrono → cercles réglable de −10 % à 100 % (0 % = les chiffres touchent les cercles).
-- Précision d'affichage : jamais plus que les **dixièmes** ; mode « temps en secondes » (`101.2`).
+- Précision d'affichage : dixièmes (centièmes en option) ; mode « temps en secondes » (`101.2`).
 
 **Écran et énergie**
 - Bague extérieure avec un « snake » (1 tour = 1 minute au départ, puis = meilleur tour ; en suivi avancé = segment d'exercice/repos en cours).
@@ -119,7 +136,7 @@ Chaque compilation GitHub est signée avec une **clé de debug différente** : u
 adb uninstall com.example.chrono
 adb install app-release.apk
 ```
-⚠ **Désinstaller la version précédente (v14 ou antérieure) avant d'installer la v15** : les clés de signature diffèrent. Les réglages et l'historique sont perdus à la désinstallation. (Une signature stable est une évolution possible, voir `PROJET_POUR_IA.txt`.)
+⚠ **Désinstaller la version précédente avant d'installer une nouvelle version** : les clés de signature diffèrent. Les réglages et l'historique sont perdus à la désinstallation. (Une signature stable est une évolution possible, voir `PROJET_POUR_IA.txt`.)
 
 ### 6. Ajouter le tile et la complication
 - **Tile** : depuis le cadran, balayer vers la gauche → *Ajouter un tile* → « Super StopWatch ».
@@ -170,7 +187,7 @@ Pile technique : Kotlin 1.9, Jetpack Compose + Wear Compose, Tiles (ProtoLayout)
 ## Limites connues
 
 
-- L'application n'a **pas été testée** sur toutes les montres ; le code a été compilé uniquement par GitHub Actions.
+- L'application n'a **pas été testée** sur toutes les montres ; le code est compilé par GitHub Actions (et vérifié en compilation locale).
 - Le bouton du haut (Accueil) est réservé au système : une appli ne peut pas le lire.
 - Un appui long sur le bouton du bas est géré par Samsung (Wallet) : il n'est donc pas utilisé.
 - L'icône de l'appli est figée à l'installation : les 10 logos sont des alias de lancement (couleurs fixes) ; seul le tile suit la couleur de référence.
@@ -188,8 +205,11 @@ Pile technique : Kotlin 1.9, Jetpack Compose + Wear Compose, Tiles (ProtoLayout)
 ```
 app/src/main/java/com/example/chrono/   code Kotlin (voir PROJET_POUR_IA.txt)
 app/src/main/res/                       logos vectoriels, chaînes (FR/EN/ZH), sons du départ random (res/raw, 23 fichiers)
+app/src/main/assets/                    pinyin (généré) et réglages par défaut (default_settings.txt)
+tools/gen_pinyin.py                     génère le pinyin des textes chinois
 apercu_logos.png / .svg                 aperçu des 10 logos
 .github/workflows/build.yml             compilation + artifact APK
+MODIFICATIONS.txt                       historique détaillé des versions
 README.md                               ce fichier
 PROJET_POUR_IA.txt                      description complète pour reprendre le projet avec une IA
 ```
