@@ -15,13 +15,12 @@ import kotlin.math.roundToInt
  * recommence). Une frontière est identifiée par son INDEX j (stable) et non par son instant : le recalage ne fait que déplacer les instants.
  *   - boundaryTime(j)   : instant de chrono (ms) de la frontière j, recalage compris.
  *   - crossedCount(e)   : nombre de frontières déjà franchies au temps de chrono e.
- *   - nextBoundary(e)   : (index, instant) de la prochaine frontière strictement après e.
  *
  * VIBRATION DES OBJECTIFS : jamais de tour créé, uniquement une vibration (celle d'un tour). Trois couches redondantes, sans doublon :
  *   1. PREMIER PLAN : la boucle d'affichage de MainActivity appelle check(c, "ui") à chaque tick (tant que l'écran est allumé).
  *   2. ALARME : setAlarmClock (repli : exacte, puis inexacte) posée sur la prochaine frontière -> SegmentReceiver -> onAlarm() ; marche
  *      appli en arrière-plan / écran éteint.
- *   3. SERVICE DE PREMIER PLAN léger (GoalService) actif seulement quand le chrono tourne ET que les objectifs vibrent : il empêche le
+ *   3. SERVICE DE PREMIER PLAN léger (GoalService) actif quand le chrono tourne ET que les objectifs vibrent, ou qu'un départ random est activé, et pendant toute séquence de départ : il empêche le
  *      système (Samsung : « applis en veille ») de tuer l'appli / d'annuler ses alarmes. Il ne fait rien d'autre.
  * DÉDOUBLONNAGE persistant : « segDone » = index de la dernière frontière traitée (SharedPreferences « stopwatch »). check() ne vibre que
  * pour une frontière d'index > segDone, puis l'enregistre AVANT de vibrer. Une frontière franchie depuis plus de FRESH_MS est marquée
@@ -121,12 +120,6 @@ object Segments {
         return (q * perCycle() + k).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
     }
 
-    /** Prochaine frontière strictement après le temps de chrono e : (index j, instant de chrono). */
-    fun nextBoundary(e: Long): Pair<Int, Long> {
-        val j = crossedCount(e) + 1
-        return j to boundaryTime(j)
-    }
-
     /** (temps écoulé dans le segment en cours, durée de ce segment) pour un temps de chrono e. */
     fun segment(e: Long): Pair<Long, Long> {
         val ex = exMs()
@@ -140,23 +133,6 @@ object Segments {
     fun ringFrac(e: Long): Float {
         val (a, len) = segment(e)
         return if (len <= 0L) 0f else (a.toFloat() / len).coerceIn(0f, 1f)
-    }
-
-    /** Prochaine frontière strictement après e : (temps de chrono, type) ; type 0 = fin d'exercice, 1 = début de repos, 2 = fin de repos. */
-    fun next(e: Long): Pair<Long, Int> {
-        val ex = exMs()
-        val rest = restMs()
-        val n = reps()
-        val cyc = cycleMs()
-        val s = totalShift()
-        val en = (e - s).coerceAtLeast(0L)          // temps « prévu » (sans décalage)
-        val base = en - en % cyc
-        val p = en % cyc
-        for (k in 1..n) {
-            val b = k * ex
-            if (b > p) return (base + b + s) to (if (k == n && rest > 0L) 1 else 0)
-        }
-        return (base + cyc + s) to (if (rest > 0L) 2 else 0)
     }
 
     // ------------------------------------------------------------ état persistant de dédoublonnage + journal

@@ -499,7 +499,7 @@ object Settings {
 
     // RÈGLE : le maximum de la compensation audio ET du temps de réaction de référence du calibrage = la DURÉE DE LA PLUS LONGUE PISTE
     // AUDIO DE COUP DE FEU, mesurée sur les ressources (Sounds.maxShotMs ; repli 1500 ms). Rien à retoucher quand on ajoute une piste.
-    /** Compensation de la latence du haut-parleur : le chrono ET la vibration du départ suivent le start() du son de ce délai. */
+    /** Compensation de la latence du haut-parleur : le chrono (et, s'il n'était pas figé, le tour automatique du départ) suit le start() du son de ce délai. */
     val randLat = SliderState(
         "randLat", S.RAND_LAT, 0.0, Sounds.FALLBACK_SHOT_MS.toDouble(), 0.0, SliderType.TIME,
         maxProvider = { Sounds.shotMaxMs.toDouble() }, oldKey = "randLat"

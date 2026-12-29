@@ -31,7 +31,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.ScrollAxisRange
 import androidx.compose.ui.semantics.horizontalScrollAxisRange
@@ -54,9 +53,6 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
-import kotlin.math.atan2
-import kotlin.math.hypot
-import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 import java.util.Locale
 import com.google.zxing.common.BitMatrix
@@ -286,7 +282,6 @@ fun TrackGlyph() {
 fun QrGlyph(color: Color) {
     Canvas(Modifier.size(16.dp)) {
         val u = size.width / 7f
-        val s3 = Size(u * 3f, u * 3f)
         val st = Stroke(u * 0.8f)
         drawRect(color, Offset(u * 0.4f, u * 0.4f), Size(u * 2.2f, u * 2.2f), style = st)
         drawRect(color, Offset(u * 4.4f, u * 0.4f), Size(u * 2.2f, u * 2.2f), style = st)

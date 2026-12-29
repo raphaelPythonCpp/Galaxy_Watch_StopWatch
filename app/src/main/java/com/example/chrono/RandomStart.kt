@@ -24,7 +24,7 @@ import androidx.compose.runtime.setValue
  *
  * CHRONO PENDANT L'ATTENTE
  *   - randFreeze ON  : le temps est FIGÉ exactement à l'instant de la frontière (Stopwatch.freezeAt : running interne = faux, accumulated = frontière).
- *     Au tir : reprise, lap automatique (sauf à 0:00), interaction d'arrêt auto, vibration de départ, objectifs re-synchronisés (aucun décalage nécessaire).
+ *     Au tir : reprise, lap automatique (sauf à 0:00), interaction d'arrêt auto, objectifs re-synchronisés (aucun décalage nécessaire), sans vibration.
  *   - randFreeze OFF : le chrono continue ; au tir, lap automatique et décalage explicite des objectifs (Segments.addRandShift = retard réel
  *     entre la frontière et le tir). 1re répétition : le chrono démarre à l'appui, la frontière de référence est 0.
  *

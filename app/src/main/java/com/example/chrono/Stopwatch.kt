@@ -70,8 +70,8 @@ object Stopwatch {
     }
 
     /**
-     * Dernière interaction, en TEMPS DE CHRONO (ms) : lancement / reprise, tour manuel, annulation de tour (et, plus tard, coup de feu
-     * du départ random). L'arrêt automatique survient quand (temps - lastAct) > limite ; le temps est alors figé à lastAct + limite.
+     * Dernière interaction, en TEMPS DE CHRONO (ms) : lancement / reprise, tour manuel, annulation de tour, coup de feu
+     * du départ random. L'arrêt automatique survient quand (temps - lastAct) > limite ; le temps est alors figé à lastAct + limite.
      * Persisté (clé « lastAct », nouvelle en v14) ; remis à 0 par la remise à zéro.
      */
     private var lastAct = 0L
@@ -509,13 +509,13 @@ object Stopwatch {
 
     /**
      * Coup de feu. frozen = le chrono était figé : reprise à accumulated. Sinon il tournait : on vérifie qu'il tourne encore.
-     * Ajoute un tour automatique (sauf à 0:00), compte comme interaction (arrêt auto), vibre (départ). Renvoie le temps de chrono du tir,
+     * Ajoute un tour automatique (sauf à 0:00), compte comme interaction (arrêt auto), sans vibration. Renvoie le temps de chrono du tir,
      * ou -1 si le chrono ne peut pas (re)démarrer (déjà arrêté : aucun tir).
      */
     fun randomShot(c: Context, frozen: Boolean): Long {
         val t0 = SystemClock.elapsedRealtime()       // instant du start() du son (appelé juste après)
-        // Compensation de la latence du haut-parleur : SON, VIBRATION et DÉBUT DU CHRONO doivent être perçus ensemble. Le son se fait entendre
-        // ~comp ms après son start() ; le chrono (runDelta reste à 0 d'ici là), la vibration et le tour automatique suivent donc de comp ms.
+        // Compensation de la latence du haut-parleur : SON et DÉBUT DU CHRONO doivent être perçus ensemble. Le son se fait entendre
+        // ~comp ms après son start() ; le chrono (runDelta reste à 0 d'ici là) suit donc de comp ms (le tour automatique n'est différé que si le chrono n'était pas figé).
         val comp = Settings.randLatMs
         if (frozen) {
             if (running) return -1L
@@ -587,7 +587,7 @@ object Stopwatch {
     }
 
     /**
-     * strong = start/stop/reset ; sinon tour. Intensité globale réglable (0 = aucune vibration).
+     * Depuis la v17 une seule vibration pour tout : « strong » est ignoré. Intensité globale réglable (0 = aucune vibration).
      * alarm = true pour les vibrations déclenchées hors de l'appli (objectifs du suivi avancé, arrêt automatique) :
      * Android 10+ n'autorise une vibration d'arrière-plan que pour les usages alarme / sonnerie / notification.
      */
@@ -609,10 +609,9 @@ object Stopwatch {
     }
 
     /**
-     * Vibration ROBUSTE ; renvoie le chemin réellement utilisé (pour le journal de diagnostic) : "off" (intensité 0), "novib" (pas de vibreur),
-     * "alarm+plain" / "alarm" (attributs d'usage alarme ; si alarm = true on appelle AUSSI la vibration simple juste après : le système
-     * ignore la seconde si la première joue déjà, car l'usage alarme est prioritaire, et elle sauve le coup si l'usage alarme est
-     * refusé par le réglage / l'OEM), "plain" (vibration simple), "legacy" (durée seule), "fail". Jamais d'exception.
+     * Vibration ROBUSTE ; renvoie le chemin utilisé (pour le journal de diagnostic) : "off" (intensité 0), "novib" (pas de vibreur),
+     * "queued" (différée après la vibration en cours), "alarm" (attributs d'usage alarme ; la vibration simple n'est qu'un repli si
+     * le système les refuse), "plain" (vibration simple), "legacy" (durée seule), "fail". Jamais d'exception.
      */
     @Suppress("DEPRECATION")
     fun buzzLogged(c: Context, strong: Boolean, alarm: Boolean = false): String {
@@ -657,7 +656,7 @@ fun fmtMain(ms: Long): String {
     else String.format(Locale.ROOT, "%02d:%02d", m, s)
 }
 
-/** Jamais plus que les dixièmes. */
+/** Dixièmes, ou centièmes si l'option « Afficher les centièmes » est activée. */
 fun fmtTenth(ms: Long): String =
     if (Settings.centis) String.format(Locale.ROOT, ".%02d", (ms / 10) % 100) else ".${(ms / 100) % 10}"
 fun fmtFull(ms: Long): String = fmtMain(ms) + fmtTenth(ms)

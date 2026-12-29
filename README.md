@@ -22,7 +22,7 @@ il n'a pas pu être testé sur toutes les montres (voir « Limites »).
   - **pinyin avec tons** sous chaque caractère (interrupteur « 拼音 ») ;
   - **traduction** en paragraphe séparé sous tout le chinois, en français ou en anglais (« 翻译语言 » : 中文 = aucune) ;
   - **lecture à voix haute** en mandarin (bouton « ▶ 朗读 » ; un appui sur une ligne ne lit que celle-ci), par la synthèse vocale du système : il faut une voix chinoise installée sur la montre (sinon un message s'affiche).
-  - Le pinyin vient de `app/src/main/assets/pinyin_*.txt`, générés par `tools/gen_pinyin.py` (`pip install pypinyin`) ; à relancer après avoir ajouté des textes chinois.
+  - Le pinyin vient de `app/src/main/assets/pinyin_*.txt`, générés par `tools/gen_pinyin.py` (`pip install pypinyin==0.55.0`) ; à relancer après avoir ajouté des textes chinois.
 
 ## Nouveautés de la v16
 
@@ -75,7 +75,7 @@ il n'a pas pu être testé sur toutes les montres (voir « Limites »).
 - Deux curseurs de **précision** en haut : *précision distance* et *précision temps* règlent le pas de tous les curseurs de distance / de temps (la valeur est toujours un multiple de la précision). Précision distance : 1 m → 100 km ; précision temps : 1 ms → 24 h. Distance, exercice et repos proposent des valeurs rondes (1er cran 0 = désactivé).
 - Distance par tour → allure `3'32/km`.
 - Cycle d'exercice : *temps d'exercice* × *répétitions*, puis *repos*, puis on recommence ; **vibration seule** (celle d'un tour, jamais de tour créé) à chaque frontière, repos compris, appli au premier plan, en arrière-plan ou écran éteint (alarme + service de premier plan léger + vibration d'usage « alarme »), désactivable. Temps d'exercice = 0 → pas d'objectif.
-- **Départ random** (interrupteur tout en bas, sous-réglages visibles s'il est actif) : le début de **chaque répétition d'exercice** (la première incluse, pas le repos) se fait au coup de feu : « À vos marques » (voix) → « Prêts » (voix) → attente aléatoire entre *attente min* et *attente max* (0 ms à 1 min) → coup de feu. Pendant l'attente, le texte remplace le chrono ; un appui sur le bouton **annule**. Au coup de feu, le chrono (re)démarre et un tour automatique est enregistré (sauf pour la toute première répétition). *Chrono figé pendant l'attente* (activé par défaut) exclut l'attente des temps ; désactivé, le chrono continue de tourner et les objectifs sont décalés du retard réel. Voix : 3 par langue (français, anglais, chinois) pour « À vos marques » et « Prêts », 5 coups de feu ; un appui sur un choix le sélectionne et le joue. Le **volume** règle le flux « alarme » de la montre (restauré ensuite). Fonctionne écran éteint (wake lock court + service de premier plan + alarme).
+- **Départ random** (interrupteur tout en bas, sous-réglages visibles s'il est actif) : le début de **chaque répétition d'exercice** (la première incluse, pas le repos) se fait au coup de feu : « À vos marques » (voix) → « Prêts » (voix) → attente aléatoire entre *attente min* et *attente max* (0 ms à 1 min) → coup de feu. Pendant l'attente, le texte remplace le chrono ; un appui sur le bouton **annule**. *Chrono figé pendant l'attente* (activé par défaut) : le chrono (re)démarre au coup de feu, un tour automatique est enregistré (sauf au tout premier départ, à 0:00) et l'attente est exclue des temps. Désactivé : le chrono démarre dès l'appui (avec la vibration habituelle) et continue de tourner, chaque coup de feu ajoute un tour (le premier compris) et les objectifs sont décalés du retard réel. Aucune vibration au coup de feu. Voix : 3 par langue (français, anglais, chinois) pour « À vos marques » et « Prêts », 5 coups de feu ; un appui sur un choix le sélectionne et le joue. Le **volume** règle le flux « alarme » de la montre (restauré ensuite). Fonctionne écran éteint (wake lock court + service de premier plan + alarme).
 - **Recalage des objectifs** (interrupteur, désactivé par défaut) : chaque tour (bouton du bas ou bouton Tour) marque la fin d'un segment (chaque exercice, puis le repos : un tour au début du repos, un à sa fin) et décale les objectifs suivants, sans changer leurs durées. Ex. exercice 10 s × 3, repos 20 s : tour à 8 s → objectif à 18 s ; tour à 20 s → 30 s ; tour à 31 s → fin du repos à 51 s. Annuler le dernier tour annule son décalage. Avec le recalage, une série compte un tour par segment (repos compris) pour les triangles ▲▼.
 - **Calibrage de la compensation audio** (tout en bas du Suivi avancé, seulement quand « Départ random » est activé) : 1 à 20 coups de feu (5 par défaut), réaction au bouton du bas ou au toucher, sans vibration ; compensation = médiane (ou moyenne) des réactions − votre réaction de référence (200 ms par défaut, mesurée sur ordinateur), bornée à [0, plus longue piste de tir] et appliquée automatiquement. Il utilise le son, le volume et l'attente du départ random.
 
@@ -153,7 +153,7 @@ Le dépôt contient un workflow **GitHub Actions** (`.github/workflows/build.yml
 1. Pousser le code sur la branche `main`.
 2. Le workflow compile (`gradle assembleRelease`, minification R8) et publie l'APK comme **artifact** `ChronoWatch-apk` de l'exécution (aucune Release n'est créée).
 
-Avec Android Studio : ouvrir le dossier, `Build > Build Bundle(s) / APK(s)`.
+En local (vérifié sous Linux avec Gradle 8.13, JDK 21 et le SDK Android) : `gradle assembleRelease` ; il n'y a pas de `gradlew` dans le dépôt. Avec Android Studio : ouvrir le dossier, `Build > Build Bundle(s) / APK(s)`.
 
 Pile technique : Kotlin 1.9, Jetpack Compose + Wear Compose, Tiles (ProtoLayout), Complications, Ongoing Activity, ZXing (QR). `minSdk 30`, `targetSdk 34`.
 
@@ -180,14 +180,14 @@ Pile technique : Kotlin 1.9, Jetpack Compose + Wear Compose, Tiles (ProtoLayout)
 
 - **Aucune permission réseau** (pas d'`INTERNET`) : aucune donnée ne quitte la montre. Permissions : `VIBRATE`, `POST_NOTIFICATIONS` (pastille du cadran), et depuis la v14 `WAKE_LOCK` (wake lock partiel de 2 min maximum pendant la séquence du départ random), `FOREGROUND_SERVICE` et `FOREGROUND_SERVICE_SPECIAL_USE` (service léger qui garde les vibrations d'objectifs et le départ random actifs écran éteint).
 - Réglages, historique et tours sont dans le stockage privé de l'appli ; sauvegarde automatique désactivée (`allowBackup=false`).
-- Récepteurs (arrêt auto, objectifs, sentinelle, Stop + Reset) **non exportés** ; tous les `PendingIntent` sont `IMMUTABLE` ; tile et complication protégés par la permission système de liaison.
-- Aucun code distant, aucun journal (log) de données, aucune bibliothèque de publicité ou de statistiques.
+- Récepteurs (arrêt auto, objectifs, départ random, sentinelle, Stop + Reset) et service des objectifs **non exportés** ; tous les `PendingIntent` sont `IMMUTABLE` ; tile et complication protégés par la permission système de liaison.
+- Aucun code distant, aucune bibliothèque de publicité ou de statistiques. Seul « Exporter mes réglages » écrit les réglages dans le journal système (logcat), en plus du fichier.
 - Points d'attention : l'APK est signé avec la clé de **debug** (usage personnel via adb, voir « Mettre à jour ») ; le workflow GitHub utilise des actions publiques référencées par version (non épinglées par empreinte).
 
 ## Limites connues
 
 
-- L'application n'a **pas été testée** sur toutes les montres ; le code est compilé par GitHub Actions (et vérifié en compilation locale).
+- L'application n'a **pas été testée** sur toutes les montres ; le code est compilé par GitHub Actions (et vérifié en compilation locale sous Linux).
 - Le bouton du haut (Accueil) est réservé au système : une appli ne peut pas le lire.
 - Un appui long sur le bouton du bas est géré par Samsung (Wallet) : il n'est donc pas utilisé.
 - L'icône de l'appli est figée à l'installation : les 10 logos sont des alias de lancement (couleurs fixes) ; seul le tile suit la couleur de référence.
@@ -216,7 +216,7 @@ PROJET_POUR_IA.txt                      description complète pour reprendre le 
 
 ## Crédits
 
-Idée, cahier des charges et tests : **Raphaël GARIVIER**. Génération du code et de la documentation : **Claude (Anthropic)**, octobre 2026.
+Idée, cahier des charges et tests : **Raphaël GARIVIER**. Génération du code et de la documentation : **Claude (Anthropic)**, octobre-décembre 2026.
 Bibliothèques : AndroidX / Jetpack Compose, Wear Compose, ZXing (Apache 2.0).
 
 ---

@@ -110,7 +110,7 @@ class StopwatchTileService : TileService() {
         val rightFg: Long = if (running) 0xFFFFFFFF
         else (if (eco) 0xFF000000 else pal.onAccent.argbLong())
 
-        // Le Reset n'existe que dans l'appli (appui long 3 s) : le tile n'affiche que Start, ou Tour + Stop
+        // Le Reset n'existe que dans l'appli (appui long) : le tile n'affiche que Start, ou Tour + Stop
         val row = LayoutElementBuilders.Row.Builder()
             .setVerticalAlignment(LayoutElementBuilders.VERTICAL_ALIGN_CENTER)
         if (running && !waiting) {

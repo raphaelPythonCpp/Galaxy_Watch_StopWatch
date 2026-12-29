@@ -163,8 +163,6 @@ class SoundPlayer(context: Context) {
         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
         .build()
 
-    val isPlaying: Boolean get() = mp != null
-
     /** Joue la ressource resId à volPct % du volume maximum du flux alarme. Volume 0 : silence (onDone(true) aussitôt, rien n'est joué). */
     fun play(resId: Int, volPct: Int, onDone: (Boolean) -> Unit) {
         stop()

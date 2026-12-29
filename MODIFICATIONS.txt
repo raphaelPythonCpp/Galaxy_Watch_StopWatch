@@ -1,3 +1,12 @@
+MODIFICATIONS DE LA v17 — retouche du 29/12 (même numéro de version, comportement inchangé)
+- Pinyin : lectures fausses corrigées (长 cháng, 为 wéi, 重置 / 重来 chóng, 都会 dōu huì, 可调 / 调短 / 请调高 tiáo, 切换 qiē huàn,
+  靠得 de, 更易 gèng, 丢失当前 dāng, 项目的 de, 两行 / 各行 / 圈次行 / 行宽 háng, 标准差 / 用时差 chā, 可转环 zhuàn, 选中 zhòng,
+  每行 háng, 子菜单 zǐ).
+  Corrections dans tools/gen_pinyin.py, assets régénérés (pypinyin 0.55.0).
+- Code : imports inutilisés, code jamais appelé et commentaires périmés retirés. README et PROJET_POUR_IA remis à jour.
+- Explications « Départ random » et « Compensation audio » (FR / EN / ZH) corrigées : elles parlaient encore d'une vibration de départ,
+  supprimée en v16 (aucune vibration au coup de feu).
+
 MODIFICATIONS DE LA v17
 - Vibrations : une seule vibration pour tout (start / stop / reset / tour / objectifs / arrêt auto) : 1 impulsion de 200 ms à l'intensité maximale
   (réglée par le curseur Vibrations). Fini les 3 impulsions de start / stop / reset.

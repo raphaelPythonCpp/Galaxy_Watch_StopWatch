@@ -37,7 +37,7 @@
 丶	zhǔ
 丸	wán
 丹	dān
-为	wèi
+为	wéi
 主	zhǔ
 丽	lì
 举	jǔ
@@ -6153,7 +6153,7 @@
 镲	chǎ
 镳	biāo
 镶	xiāng
-长	zhǎng
+长	cháng
 门	mén
 闩	shuān
 闪	shǎn
@@ -6761,3 +6761,4 @@
 龛	kān
 龟	guī
 龠	yuè
+鿿	xìng

@@ -17,7 +17,7 @@ class StopResetReceiver : BroadcastReceiver() {
     }
 }
 
-/** Alarme (inexacte) posée au démarrage si l'arrêt automatique est activé. */
+/** Alarme de l'arrêt automatique (posée par Stopwatch.scheduleAutoStop à chaque interaction). */
 class AutoStopReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         Stopwatch.load(context)
@@ -42,7 +42,7 @@ class SegmentReceiver : BroadcastReceiver() {
 
 /**
  * Service de premier plan LÉGER : ne fait rien d'autre que garder le processus (et donc ses alarmes) à l'abri de la mise en veille / de
- * l'arrêt par le système tant que le chrono tourne ET que les objectifs vibrent (démarré / arrêté par Segments.schedule / Segments.cancel).
+ * l'arrêt par le système tant que le chrono tourne ET que les objectifs vibrent, ou qu'un départ random est activé, et pendant toute séquence de départ (voir Segments.wantsService).
  * Il reprend la notification « chrono en cours » (même id que Ongoing) pour ne pas en afficher une seconde.
  */
 class GoalService : Service() {
