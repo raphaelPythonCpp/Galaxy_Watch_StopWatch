@@ -99,9 +99,12 @@ object Segments {
         return (j % perCycle()) < reps()
     }
 
-    /** Après un décalage / un départ : la frontière déjà « traitée » est celle du temps de chrono actuel (aucune frontière sautée ni rejouée). */
-    fun resync(c: Context) {
-        try { setDone(c, crossedCount(Stopwatch.elapsed())) } catch (e: Exception) { }
+    /**
+     * Après un départ au coup de feu : la frontière déjà « traitée » est celle de l'instant du tir t (temps de chrono), et non du temps
+     * actuel : chrono non figé avec compensation audio, t est encore à venir, et la frontière serait sinon rejouée (vibration au tir).
+     */
+    fun resync(c: Context, t: Long) {
+        try { setDone(c, crossedCount(t)) } catch (e: Exception) { }
     }
 
     /** Instant de chrono (ms) de la frontière j (j >= 1), recalage compris. */

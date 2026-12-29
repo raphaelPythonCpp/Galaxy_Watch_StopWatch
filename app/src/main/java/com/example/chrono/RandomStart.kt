@@ -207,7 +207,7 @@ object RandomStart {
         }
         try {
             if (!frozen) Segments.addRandShift(app, t - boundT)    // retard réel : les objectifs suivants sont décalés d'autant
-            Segments.resync(app)
+            Segments.resync(app, t)
             Segments.schedule(app)
         } catch (e: Exception) { }
         if (!started) {                               // repli : son non préparé (échec de chargement) -> lecture classique (volume 0 = silence)

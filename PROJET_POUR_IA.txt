@@ -8,7 +8,9 @@
 - Écrans concernés : InfoScreen et RangeScreen (Screens.kt) uniquement.
 - Retouche du 29/12 (même version) : lectures de pinyin corrigées dans tools/gen_pinyin.py (长 cháng, 为 wéi, 重置 chóng zhì…) et assets
   régénérés ; code mort, imports inutiles et commentaires périmés retirés ; explications « Départ random » et « Compensation audio »
-  corrigées (plus de vibration au coup de feu) ; ce document remis à jour. Comportement inchangé.
+  corrigées (plus de vibration au coup de feu) ; ce document remis à jour.
+- 30/12 (même version) : départ random avec chrono non figé et compensation audio > 0, vibration au coup de feu (et départs en boucle à
+  volume 0) corrigée dans `Segments.resync` (voir 4.11). Vérifié sur émulateur, pas sur la montre.
 
 ================================================================================
  SUPER STOPWATCH (v17) — DOCUMENT DE REPRISE POUR UNE IA
@@ -451,7 +453,9 @@ Aucune permission réseau.
   - Freeze ON : le temps est figé exactement à la frontière (`Stopwatch.freezeAt`), l'attente est exclue des temps, tours et historique ; au tir
     `Stopwatch.randomShot` reprend, fait le tour automatique et enregistre l'interaction (lastAct), sans vibrer. Freeze OFF : le chrono continue
     (1re répétition : `startImmediately`), au tir tour auto + `Segments.addRandShift(t - boundT)` (retard réel). Dans les deux cas
-    `Segments.resync` + `schedule` (objectifs re-synchronisés même sans recalage). Tour automatique omis pour la toute première répétition (0:00).
+    `Segments.resync(t)` + `schedule` (objectifs re-synchronisés même sans recalage). Tour automatique omis pour la toute première répétition
+    (0:00) quand le chrono est figé ; non figé, ce premier tir ajoute aussi un tour. resync prend l'instant du tir t, pas elapsed() : non figé
+    avec compensation audio, t est encore à venir et la frontière serait rejouée (vibration au tir, boucle de départs si volume 0).
   - Annulation : bouton (physique ou écran) pendant l'attente => `RandomStart.cancel(c, true)` : sons stoppés, volume restauré, chrono arrêté ou
     resté arrêté (`Stopwatch.haltForCancel`), pas de tir. Reset / suppression / arrêt auto annulent aussi (cancel(c, false)).
   - Écran éteint : wake lock partiel <= 110 s (se libère seul), GoalService pendant toute la séquence, minuteur en processus (Handler) +
@@ -554,7 +558,7 @@ Aucune permission réseau.
 4) Si un build échoue : lire la PREMIÈRE erreur, corriger le fichier concerné, penser aux erreurs en cascade.
 5) Idées restant ouvertes (acceptées en principe mais non faites ou à valider) : signature stable de l'APK ;
    vérification sur montre réelle des logos ; ajustement de la lisibilité des QR par version ; traduction relue du chinois.
-6) Ne jamais promettre qu'une fonction marche sur la montre : l'IA n'a jamais exécuté l'application.
+6) Ne jamais promettre qu'une fonction marche sur la montre : l'IA ne l'a jamais essayée sur une montre (émulateur de téléphone seulement).
 
 --------------------------------------------------------------------------------
 8. GLOSSAIRE
